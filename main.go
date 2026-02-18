@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 )
 
 func basicOpenClose() {
@@ -94,8 +95,57 @@ func writeFile() {
 	fileappend.WriteString("Запись\n")
 }
 
+func readingFiles() {
+	file, err := os.OpenFile("pavel.txt", os.O_RDONLY|os.O_CREATE, 0644)
+	if err != nil {
+		log.Fatalf("Ошибка открытия файла: %v", err)
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := scanner.Text()
+		fmt.Println(line)
+	}
+	if err = scanner.Err(); err != nil {
+		log.Fatalf("Ошибка scanner %v", err)
+	}
+}
+
+func formatInput() {
+	file, _ := os.OpenFile("formatinput.txt", os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
+
+	defer file.Close()
+	var name = "Pavel"
+	var age = 18
+	fmt.Fprintf(file, "%s,%d", name, age)
+}
+
+func pathFiles() {
+	fullPath := filepath.Join("user", "home", "grab.txt")
+
+	dir := filepath.Dir(fullPath)   // получаем путь файла
+	base := filepath.Base(fullPath) // получаем сам файл
+	ext := filepath.Ext(fullPath)   // получаем расширение файла
+	fmt.Println(dir, base, ext)
+}
+
+func crDelDir() {
+	err := os.Mkdir("mydir", 0755)
+	if err != nil {
+		log.Fatalf("Ошибка создания директории %v", err)
+	}
+
+	err = os.MkdirAll("dir/pavel", 0755)
+	os.Remove("mydir")
+}
+
 func main() {
 	basicOpenClose()
 	readFile()
 	writeFile()
+	readingFiles()
+	formatInput()
+	pathFiles()
+	crDelDir()
 }
